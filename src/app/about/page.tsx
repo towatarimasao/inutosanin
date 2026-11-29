@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
+import { MASAO_INSTAGRAM_URL } from "@/lib/social";
 
 export const metadata: Metadata = {
   title: "このサイトについて",
@@ -66,6 +67,20 @@ export default function AboutPage() {
               マサオと一緒に山陰を歩き回るなかで気づいたこと、困ったこと、発見したこと——そのすべてがこのサイトの原点です。
               マサオのような山陰の犬たちが、もっと楽しく・安心して暮らせるように。そんな思いでページを作っています。
             </p>
+            <div className="mt-6 rounded-xl bg-[#FAF7F2] p-5">
+              <p className="text-[#2C2C2A] leading-relaxed mb-3">
+                マサオは米子市で暮らす黒パグの男の子（2025年3月生まれ）。怖がりだけど好奇心いっぱいで、このサイトの案内役です。
+                ふだんの様子はInstagramで発信しています。
+              </p>
+              <a
+                href={MASAO_INSTAGRAM_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#8C4415] hover:text-[#E24B4A] transition-colors"
+              >
+                📸 マサオのInstagramを見る
+              </a>
+            </div>
           </section>
 
           {/* 運営者情報 */}
