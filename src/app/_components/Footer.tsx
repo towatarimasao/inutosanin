@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { MASAO_INSTAGRAM_URL } from "@/lib/social";
 
 const footerLinks = [
   { label: "スポット一覧", href: "/spots" },
@@ -29,6 +30,14 @@ export default function Footer() {
           </Link>
           <p className="text-sm text-foreground/75 font-normal">愛犬と楽しむサンインのすべて</p>
           <p className="text-sm text-foreground/75">山陰（鳥取・島根）の犬オーナーのためのポータルサイト</p>
+          <a
+            href={MASAO_INSTAGRAM_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-sm text-foreground/70 hover:text-accent transition-colors"
+          >
+            📸 案内役の黒パグ・マサオのInstagram
+          </a>
         </div>
 
         {/* 2段目：リンク集 */}
