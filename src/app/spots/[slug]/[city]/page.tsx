@@ -164,7 +164,20 @@ function buildCategorySummary(prefName: string, cityName: string, category: stri
   const list = spots.filter((sp) => sp.category === category);
   if (!label || list.length === 0) return null;
 
-  const heading = `${cityName}の${label}一覧`;
+  // 題名・見出しに件数を入れる（題名だけに補足を付ける）。ペットホテルは「泊まる／預ける」の登録がある場合だけ、その言葉を添える
+  // （「ペットホテル 米子」「米子 ペットホテル」の検索が増えているため。件数・語はDBの実データのみ）
+  let suffix = "";
+  if (category === "hotel") {
+    const stay = list.filter((h) => h.stay_tags?.includes("stay")).length;
+    const boarding = list.filter((h) => h.stay_tags?.includes("boarding")).length;
+    const words = [
+      ...(stay > 0 ? [`犬と泊まれる宿${stay}件`] : []),
+      ...(boarding > 0 ? [`預けられる施設${boarding}件`] : []),
+    ];
+    if (words.length > 0) suffix = `｜${words.join("・")}`;
+  }
+  const heading = `${cityName}の${label}${list.length}件`;
+  const title = `${heading}${suffix}`;
   // 説明文が長くなりすぎないよう、短い名前のスポットだけを最大3件まで載せる
   const shortNames = list.map((sp) => sp.name).filter((n) => n.length <= 16).slice(0, 3);
   const nameText = shortNames.length > 0 ? `（${shortNames.join("・")}${list.length > shortNames.length ? "など" : ""}）` : "";
@@ -177,7 +190,7 @@ function buildCategorySummary(prefName: string, cityName: string, category: stri
 
   const description = `${prefName}${cityName}の${label}を${list.length}件掲載${nameText}。${extra}営業時間・電話番号・同伴条件などをまとめて確認できます。`;
   const intro = `${prefName}${cityName}の${label}を${list.length}件掲載しています${nameText}。${extra}条件や営業時間は施設ごとに異なるため、各スポットのページでご確認ください。`;
-  return { heading, description, intro };
+  return { heading, title, description, intro };
 }
 
 // 市町村ページのタイトル。検索で多い「犬連れ ランチ」「ドッグラン」「ペットホテル」などの語を、
@@ -252,7 +265,7 @@ export async function generateMetadata({
   const { category } = await searchParams;
   const validCategory = CATEGORIES.some((c) => c.slug && c.slug === category) ? category : undefined;
   const catSummary = validCategory ? buildCategorySummary(pref.name, cityDef.name, validCategory, citySpots) : null;
-  const title = catSummary?.heading ?? buildCityTitle(cityTitleName(cityDef), citySpots);
+  const title = catSummary?.title ?? buildCityTitle(cityTitleName(cityDef), citySpots);
   const description = catSummary?.description ?? buildCitySummary(pref.name, cityDef.name, citySpots).description;
   const pageUrl = `${BASE_URL}/spots/${prefecture}/${city}`;
 
