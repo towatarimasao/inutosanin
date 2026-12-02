@@ -11,6 +11,7 @@ import Footer from "@/app/_components/Footer";
 import { supabase } from "@/lib/supabase";
 import { findArea, getNearbyCities, cityTitleName } from "@/lib/areas";
 import { DEFAULT_OG_IMAGE } from "@/lib/og";
+import { displayAddress } from "@/lib/spot-format";
 
 export const dynamic = "force-dynamic";
 
@@ -436,7 +437,7 @@ export default async function CitySpotsPage({
                             </div>
                           )}
                           {spot.address && (
-                            <p className="text-xs text-subtext">{spot.address}</p>
+                            <p className="text-xs text-subtext">{displayAddress(spot.address)}</p>
                           )}
                           {spot.description && (
                             <p className="text-xs text-subtext line-clamp-2 leading-relaxed mt-1">

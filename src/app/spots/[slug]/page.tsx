@@ -14,6 +14,7 @@ import SpotPlaceholder from "@/app/_components/SpotPlaceholder";
 import PrefectureSpots, { findPrefecture, prefectureMetadata } from "./PrefectureSpots";
 import { DEFAULT_OG_IMAGE } from "@/lib/og";
 import { ownPhoto } from "@/lib/photo-source";
+import { displayAddress, postalCodeOf, businessHoursLines, businessHoursOneLine } from "@/lib/spot-format";
 
 const BASE_URL = "https://www.inutosanin.jp";
 
@@ -111,8 +112,8 @@ function buildMetaDescription(spot: Spot, cityName: string | null): string {
   const label = CATEGORY_LABELS[spot.category] ?? "スポット";
   const parts = [`${cityName ?? "山陰"}の${label}「${spot.name}」の犬連れ情報。`];
   if (spot.pet_condition) parts.push(`ペット同伴条件：${toOneLine(spot.pet_condition)}。`);
-  if (spot.business_hours) parts.push(`営業時間：${toOneLine(spot.business_hours)}。`);
-  if (spot.address) parts.push(`住所：${toOneLine(spot.address)}。`);
+  if (spot.business_hours) parts.push(`営業時間：${businessHoursOneLine(spot.business_hours)}。`);
+  if (spot.address) parts.push(`住所：${displayAddress(spot.address)}。`);
 
   const text = parts.join("");
   return text.length > META_DESCRIPTION_MAX
@@ -295,7 +296,8 @@ export default async function SpotDetailPage({
     ...(s.address && {
       address: {
         "@type": "PostalAddress",
-        streetAddress: s.address,
+        streetAddress: displayAddress(s.address),
+        ...(postalCodeOf(s.address) && { postalCode: postalCodeOf(s.address) }),
         addressCountry: "JP",
       },
     }),
@@ -390,7 +392,7 @@ export default async function SpotDetailPage({
               <div className="flex flex-col gap-1.5">
                 <p className="text-sm text-subtext flex items-center gap-1.5">
                   <span>📍</span>
-                  {s.address}
+                  {displayAddress(s.address)}
                 </p>
                 {googleMapsUrl && (
                   <a
@@ -433,7 +435,11 @@ export default async function SpotDetailPage({
                   <span className="text-xl">🕐</span>
                   <div>
                     <p className="text-xs text-subtext mb-1">営業時間</p>
-                    <p className="text-sm font-medium text-foreground">{s.business_hours}</p>
+                    <ul className="text-sm font-medium text-foreground space-y-0.5">
+                      {businessHoursLines(s.business_hours).map((line, i) => (
+                        <li key={i}>{line}</li>
+                      ))}
+                    </ul>
                   </div>
                 </div>
               )}
@@ -543,7 +549,7 @@ export default async function SpotDetailPage({
                           {CATEGORY_LABELS[r.category] ?? r.category}
                         </span>
                         <span className="text-sm font-bold text-foreground leading-snug">{r.name}</span>
-                        {r.address && <span className="text-xs text-subtext">{r.address}</span>}
+                        {r.address && <span className="text-xs text-subtext">{displayAddress(r.address)}</span>}
                       </Link>
                     </li>
                   );

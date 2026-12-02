@@ -7,6 +7,7 @@ import Header from "@/app/_components/Header";
 import Footer from "@/app/_components/Footer";
 import { supabase } from "@/lib/supabase";
 import { AREAS, findAreaByCityName } from "@/lib/areas";
+import { displayAddress } from "@/lib/spot-format";
 
 export const dynamic = "force-dynamic";
 
@@ -392,7 +393,7 @@ export default async function SpotsPage({
                             </div>
                           )}
                           {spot.address && (
-                            <p className="text-xs text-subtext">{spot.address}</p>
+                            <p className="text-xs text-subtext">{displayAddress(spot.address)}</p>
                           )}
                           {spot.description && (
                             <p className="text-xs text-subtext line-clamp-2 leading-relaxed mt-1">
