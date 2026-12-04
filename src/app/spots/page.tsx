@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import { permanentRedirect } from "next/navigation";
 import SpotPlaceholder from "@/app/_components/SpotPlaceholder";
 import { ownPhoto } from "@/lib/photo-source";
 import Header from "@/app/_components/Header";
@@ -28,9 +29,9 @@ const META_PREF_LABEL: Record<string, string> = { tottori: "鳥取県", shimane:
 export async function generateMetadata({
   searchParams,
 }: {
-  searchParams: Promise<{ category?: string; prefecture?: string }>;
+  searchParams: Promise<{ category?: string; prefecture?: string; city?: string }>;
 }): Promise<Metadata> {
-  const { category, prefecture } = await searchParams;
+  const { category, prefecture, city } = await searchParams;
 
   const sp = new URLSearchParams();
   if (category) sp.set("category", category);
@@ -49,9 +50,17 @@ export async function generateMetadata({
     ? `${areaLabel}の${catMeta.desc}をまとめて掲載。住所・営業時間・電話番号・ペット同伴条件を市町村別に確認できます。`
     : `${areaLabel}で犬と一緒に行けるスポットを市町村別に掲載。ドッグラン・ペットOKの飲食店やカフェ・ペットホテル・動物病院・ペット用品店の住所・営業時間・同伴条件を確認できます。`;
 
+  // 次の絞り込みページは検索結果に出さない（リンクはたどってもらう）。
+  // - ?city=（専用ページのない小さな町村の絞り込み）：件数が0〜数件と少なく、
+  //   サーチコンソールで「クロール済み - インデックス未登録」に約50件たまっていた
+  // - 存在しないカテゴリ（例：?category=hospital）：中身が全件一覧と同じになる
+  const unknownCategory = !!category && !META_CATEGORY[category];
+  const noindex = !!city || unknownCategory;
+
   return {
     title,
     description,
+    ...(noindex ? { robots: { index: false, follow: true } } : {}),
     alternates: {
       canonical: `${BASE_URL}/spots${qs ? `?${qs}` : ""}`,
     },
@@ -158,6 +167,16 @@ export default async function SpotsPage({
   const activeCategory   = category   ?? "";
   const activePrefecture = prefecture ?? "";
   const activeCity       = city       ?? "";
+
+  // 専用の市町村ページ（/spots/[県]/[市町村]）がある市町村は、そちらへ恒久的に転送する。
+  // 同じ中身のページが2つのURLで存在しないようにするため
+  if (activeCity && activePrefecture) {
+    const dedicated = findAreaByCityName(activePrefecture, activeCity);
+    if (dedicated) {
+      const cat = activeCategory && META_CATEGORY[activeCategory] ? `?category=${activeCategory}` : "";
+      permanentRedirect(`/spots/${activePrefecture}/${dedicated.slug}${cat}`);
+    }
+  }
 
   let query = supabase
     .from("spots")
