@@ -82,6 +82,12 @@ const jsonLd = [
     name: "イヌとサンイン",
     url: BASE_URL,
     logo: `${BASE_URL}/icons/inutosanin.svg`,
+    parentOrganization: {
+      "@type": "Organization",
+      "@id": "https://greatbrain475.com/#organization",
+      name: "株式会社グレートブレーン",
+      url: "https://greatbrain475.com/",
+    },
   },
 ];
 
