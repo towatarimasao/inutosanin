@@ -91,6 +91,9 @@ export default function ContactPage() {
           サイトに関するご質問・ご意見・掲載内容の修正依頼など、
           お気軽にお問い合わせください。
         </p>
+        <p className="text-xs leading-relaxed max-w-lg mx-auto mt-3" style={{ color: "#9E9990" }}>
+          ※山陰地域以外の事業者様からの営業・勧誘目的のご連絡はお断りしております。
+        </p>
       </div>
 
       <form onSubmit={handleSubmit} noValidate className="max-w-lg mx-auto px-4 pt-10 flex flex-col gap-5">
