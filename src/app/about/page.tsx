@@ -95,11 +95,15 @@ export default function AboutPage() {
               </div>
               <div className="flex flex-col sm:flex-row sm:gap-8">
                 <dt className="text-sm font-medium text-[#6B6A64] sm:w-24 shrink-0">会社名</dt>
-                <dd className="text-[#2C2C2A]">グレートブレーン</dd>
+                <dd className="text-[#2C2C2A]">
+                  <a href="https://greatbrain475.com/" className="underline underline-offset-2 hover:opacity-70">
+                    株式会社グレートブレーン
+                  </a>
+                </dd>
               </div>
               <div className="flex flex-col sm:flex-row sm:gap-8">
                 <dt className="text-sm font-medium text-[#6B6A64] sm:w-24 shrink-0">所在地</dt>
-                <dd className="text-[#2C2C2A]">鳥取県米子市</dd>
+                <dd className="text-[#2C2C2A]">〒683-0805 鳥取県米子市西福原6-7-34 グリーンライフビル2F</dd>
               </div>
             </dl>
           </section>
