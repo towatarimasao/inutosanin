@@ -71,7 +71,7 @@ const characters: Character[] = [
     role: "ヒロイン",
     profile: (
       <>
-        みんなのヒロイン。<ruby>小<rt>ちい</rt></ruby>さいけれど<ruby>元気<rt>げんき</rt></ruby>いっぱい。
+        みんなのヒロイン。
       </>
     ),
     en: "Chihuahua. The heroine of the team.",
@@ -83,7 +83,7 @@ const characters: Character[] = [
     role: "ご隠居",
     profile: (
       <>
-        たよれるご<ruby>隠居<rt>いんきょ</rt></ruby>。<ruby>三度笠<rt>さんどがさ</rt></ruby>がトレードマーク。
+        <ruby>旅<rt>たび</rt></ruby>のご<ruby>隠居<rt>いんきょ</rt></ruby>。<ruby>三度笠<rt>さんどがさ</rt></ruby>がトレードマーク。
       </>
     ),
     en: "St. Bernard. The wise elder in a traditional straw hat.",
@@ -215,15 +215,15 @@ export default function EhonHubPage() {
               5<ruby>人<rt>にん</rt></ruby>のなかま
             </h2>
             <p className="font-en text-sm text-[#6B6A64] mb-8">Meet the five travelers</p>
-            <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            <ul className="grid gap-6">
               {characters.map((c) => (
                 <li key={c.name} className="bg-[#FAF6F1] rounded-2xl overflow-hidden shadow-sm flex flex-col">
-                  <div className="relative w-full aspect-square bg-white">
+                  <div className="relative w-full aspect-[5/2] bg-white">
                     <Image
                       src={c.image}
-                      alt={`${c.name}（${c.breed}）`}
+                      alt={`${c.name}（${c.breed}）の5つのポーズ`}
                       fill
-                      sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 340px"
+                      sizes="(max-width: 1024px) 100vw, 1024px"
                       className="object-contain"
                     />
                   </div>
@@ -250,7 +250,7 @@ export default function EhonHubPage() {
           <ol className="grid gap-6 md:grid-cols-3">
             {steps.map((s) => (
               <li key={s.no} className="bg-white rounded-2xl overflow-hidden shadow-sm flex flex-col">
-                <div className="relative w-full aspect-[4/3] bg-white">
+                <div className="relative w-full aspect-[3/2] bg-white">
                   <Image
                     src={s.image}
                     alt={s.alt}
@@ -271,7 +271,7 @@ export default function EhonHubPage() {
 
           {/* 予算のきまり（大人向けの補足） */}
           <div className="mt-10 grid gap-6 md:grid-cols-2 items-center">
-            <div className="relative w-full aspect-[4/3] rounded-2xl overflow-hidden bg-white shadow-sm">
+            <div className="relative w-full aspect-[3/2] rounded-2xl overflow-hidden bg-white shadow-sm">
               <Image
                 src="/ehon/group-gohan.webp"
                 alt="5人がごはんを食べている絵"
@@ -334,7 +334,7 @@ export default function EhonHubPage() {
           <p className="text-sm text-[#2C2C2A] leading-relaxed mb-8">
             お<ruby>話<rt>はなし</rt></ruby>がふえるたびに、ここに<ruby>御守<rt>おまも</rt></ruby>りがならんでいきます。
           </p>
-          <ul className="grid gap-3 grid-cols-3 sm:grid-cols-5">
+          <ul className="grid gap-3 grid-cols-5 max-w-xl">
             {Array.from({ length: 10 }).map((_, i) => (
               <li
                 key={i}
@@ -375,7 +375,7 @@ export default function EhonHubPage() {
                   </Link>
                 </li>
               </ul>
-              <div className="relative w-full aspect-[4/3] rounded-2xl overflow-hidden bg-white shadow-sm">
+              <div className="relative w-full aspect-[3/2] rounded-2xl overflow-hidden bg-white shadow-sm">
                 <Image
                   src="/ehon/group-ashiyu.webp"
                   alt="5人が足湯でひと休みしている絵"
