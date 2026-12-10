@@ -17,6 +17,9 @@ export const metadata: Metadata = {
   title: TITLE,
   description: DESCRIPTION,
   alternates: { canonical: "/ehon" },
+  // 水面下で準備中（2026-12-10 トワさん指示）：検索に出さない・サイト内からもリンクしない。
+  // 正式公開するときは、この robots を消し、sitemap.ts に /ehon を戻し、トップやメニューからリンクする。
+  robots: { index: false, follow: false },
   openGraph: {
     title: `${TITLE} | イヌとサンイン`,
     description: DESCRIPTION,
