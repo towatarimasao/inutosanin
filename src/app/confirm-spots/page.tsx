@@ -5,7 +5,7 @@ import ConfirmSpotsClient from "./ConfirmSpotsClient";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "スポット確認フォーム | イヌとサンイン",
+  title: "スポット確認フォーム",
   robots: "noindex",
 };
 

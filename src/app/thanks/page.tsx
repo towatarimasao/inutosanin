@@ -7,7 +7,7 @@ import Footer from "@/app/_components/Footer";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "スペシャルサンクス | イヌとサンイン",
+  title: "スペシャルサンクス",
   description: "スポット情報をお寄せいただいた皆さまに感謝いたします。",
 };
 
