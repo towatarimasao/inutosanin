@@ -8,6 +8,7 @@ import { AREAS } from "@/lib/areas";
 import { db } from "@/db";
 import { wankoGoodsArticles } from "@/db/schema";
 import { desc } from "drizzle-orm";
+import { fetchNoteArticles, formatPubDate } from "@/lib/note-rss";
 
 // ページを10分間キャッシュして配信する（毎回サーバーで組み立てると表示が遅くなるため）
 export const revalidate = 600;
@@ -27,7 +28,7 @@ const CATEGORIES = [
     iconBg: "#C5DDD0",    // 少し濃い苔色
   },
   {
-    slug: "hospital",
+    slug: "vet",
     label: "動物病院",
     description: "近くの動物病院を探す",
     icon: "/icons/clinick.svg",
@@ -77,80 +78,6 @@ const CATEGORIES = [
   },
 ];
 
-type NoteArticle = {
-  title: string;
-  link: string;
-  pubDate: string;
-  thumbnail: string;
-  excerpt: string;
-};
-
-// HTMLタグを除去してプレーンテキストを取得
-function stripHtml(html: string): string {
-  return html
-    .replace(/<br\s*\/?>/gi, " ")
-    .replace(/<[^>]+>/g, "")
-    .replace(/&amp;/g, "&")
-    .replace(/&lt;/g, "<")
-    .replace(/&gt;/g, ">")
-    .replace(/&quot;/g, '"')
-    .replace(/&#39;/g, "'")
-    .trim();
-}
-
-// note.com RSSから最新6件を取得（3カラムグリッド用）
-async function fetchNoteTopics(): Promise<NoteArticle[]> {
-  try {
-    const res = await fetch("https://note.com/inutosanin/rss", {
-      // 10分ごとに取り直す（毎回取りに行くと表示が遅くなるため）
-      next: { revalidate: 600 },
-    });
-
-    if (!res.ok) return [];
-
-    const xml = await res.text();
-    const itemMatches = xml.match(/<item>[\s\S]*?<\/item>/g) ?? [];
-
-    return itemMatches.slice(0, 6).map((item) => {
-      const title = item.match(/<title><!\[CDATA\[([\s\S]*?)\]\]><\/title>/)?.[1]
-        ?? item.match(/<title>([\s\S]*?)<\/title>/)?.[1]
-        ?? "";
-      const link = item.match(/<link>([\s\S]*?)<\/link>/)?.[1]
-        ?? item.match(/<guid[^>]*>([\s\S]*?)<\/guid>/)?.[1]
-        ?? "";
-      const pubDate = item.match(/<pubDate>([\s\S]*?)<\/pubDate>/)?.[1] ?? "";
-      const thumbnail = item.match(/<media:thumbnail[^>]*>([\s\S]*?)<\/media:thumbnail>/)?.[1]
-        ?? item.match(/<media:thumbnail\s+url="([^"]+)"/)?.[1]
-        ?? "";
-      // CDATA内のHTMLから本文冒頭を抽出（末尾の「続きをみる」リンクは除外）
-      const rawDesc = item.match(/<description><!\[CDATA\[([\s\S]*?)\]\]><\/description>/)?.[1] ?? "";
-      const excerpt = stripHtml(rawDesc.replace(/<a\s[^>]*>続きをみる<\/a>/g, ""));
-
-      return {
-        title: title.trim(),
-        link: link.trim(),
-        pubDate: pubDate.trim(),
-        thumbnail: thumbnail.trim(),
-        excerpt: excerpt,
-      };
-    });
-  } catch (e) {
-    console.error("[RSS] fetch error:", e);
-    return [];
-  }
-}
-
-function formatPubDate(pubDate: string) {
-  if (!pubDate) return "";
-  const d = new Date(pubDate);
-  if (isNaN(d.getTime())) return "";
-  return d.toLocaleDateString("ja-JP", {
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).replace(/\//g, ".");
-}
-
 // わんこグッズ比較の最新記事を取得（DB未接続・テーブル未作成でもトップページ全体は落とさない）
 async function fetchWankoGoodsList() {
   try {
@@ -166,7 +93,7 @@ async function fetchWankoGoodsList() {
 }
 
 export default async function Home() {
-  const noteTopics = await fetchNoteTopics();
+  const noteTopics = await fetchNoteArticles(6);
   const wankoGoodsList = await fetchWankoGoodsList();
 
   return (
@@ -234,7 +161,7 @@ export default async function Home() {
         )}
 
         {/* 新着トピックス（note.com RSSフィード） */}
-        <section className="bg-[#FAF6F1] px-6 py-16">
+        <section id="topics" className="bg-[#FAF6F1] px-6 py-16 scroll-mt-4">
           <div className="max-w-5xl mx-auto">
             <h2 className="font-heading text-2xl font-bold text-foreground mb-10">新着トピックス</h2>
 
@@ -292,15 +219,13 @@ export default async function Home() {
             )}
 
             <div className="mt-10 text-center">
-              <a
-                href="https://note.com/inutosanin"
-                target="_blank"
-                rel="noopener noreferrer"
+              <Link
+                href="/topics"
                 aria-label="新着トピックスをすべて見る"
                 className="inline-block border-2 border-accent text-accent hover:bg-accent hover:text-white font-semibold px-8 py-3 rounded-full transition-all"
               >
                 もっと見る
-              </a>
+              </Link>
             </div>
           </div>
         </section>

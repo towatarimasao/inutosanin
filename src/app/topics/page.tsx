@@ -2,119 +2,112 @@
 export const revalidate = 600;
 
 import type { Metadata } from "next";
-import Link from "next/link";
 import Image from "next/image";
-import { db } from "@/db";
-import { topics } from "@/db/schema";
-import { desc } from "drizzle-orm";
+import Link from "next/link";
+import Header from "@/app/_components/Header";
+import Footer from "@/app/_components/Footer";
+import { fetchNoteArticles, formatPubDate, NOTE_URL } from "@/lib/note-rss";
+
+const BASE_URL = "https://www.inutosanin.jp";
 
 export const metadata: Metadata = {
-  title: "トピックス",
+  title: "トピックス｜山陰の犬との暮らし・おでかけ情報",
+  description:
+    "山陰（鳥取・島根）で犬と暮らす人に向けた、季節のおでかけ・お世話のコツ・地域ニュースなどの記事一覧です。案内役の黒パグ・マサオと一緒にお届けします。",
+  alternates: { canonical: `${BASE_URL}/topics` },
 };
 
-function categoryColor(category: string) {
-  switch (category) {
-    case "ニュース":
-      return "bg-blue-100 text-blue-700";
-    case "新スポット":
-      return "bg-green-100 text-green-700";
-    case "イベント":
-      return "bg-orange-100 text-orange-700";
-    case "お役立ち":
-      return "bg-purple-100 text-purple-700";
-    default:
-      return "bg-gray-100 text-gray-600";
-  }
-}
-
-function formatDate(date: Date) {
-  return date.toLocaleDateString("ja-JP", {
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).replace(/\//g, ".");
-}
-
+// 以前は別のデータベース（topics）から一覧を出していたが、記事が入っておらず
+// 「トピックスはまだありません」と表示されていた。トップページと同じく note の記事を一覧にする。
 export default async function TopicsPage() {
-  const allTopics = await db
-    .select()
-    .from(topics)
-    .orderBy(desc(topics.published_at));
+  const articles = await fetchNoteArticles(30);
 
   return (
     <>
-      {/* ヘッダー：グローバルナビ */}
-      <header className="bg-[#FAF7F2] px-6 py-6 flex items-center justify-between">
-        <Link href="/" className="flex items-center">
-          <Image
-            src="/icons/inutosanin.svg"
-            alt="イヌとサンイン"
-            width={192}
-            height={64}
-            priority
-          />
-        </Link>
-        <nav aria-label="メインナビゲーション" className="hidden sm:flex gap-6 text-base font-medium tracking-wider text-[#2C2C2A]">
-          <Link href="/spots" className="hover:text-[#E24B4A] transition-colors">
-            スポット一覧
-          </Link>
-          <Link href="/topics" className="text-[#E24B4A]" aria-current="page">
-            トピックス
-          </Link>
-          <Link href="/about" className="hover:text-[#E24B4A] transition-colors">
-            このサイトについて
-          </Link>
-        </nav>
-      </header>
+      <Header />
 
-      <main className="flex-1">
-        <div className="max-w-3xl mx-auto w-full px-6 py-16">
-          <h1 className="text-3xl font-bold text-[#2C2C2A] mb-10">トピックス</h1>
-
-          {allTopics.length === 0 ? (
-            <p className="text-[#6B6A64] text-center py-20">
-              トピックスはまだありません。
+      <main className="flex flex-col flex-1 bg-[#FAF6F1]">
+        <section className="bg-[#EDE8E0] px-6 py-10">
+          <div className="max-w-5xl mx-auto">
+            <p className="text-xs font-en font-semibold text-accent tracking-widest mb-2">TOPICS</p>
+            <h1 className="font-heading text-2xl sm:text-3xl font-bold text-foreground">トピックス</h1>
+            <p className="text-sm text-subtext mt-2">
+              山陰で犬と暮らす毎日に役立つ記事を、noteで発信しています。
             </p>
-          ) : (
-            <ul className="flex flex-col gap-4">
-              {allTopics.map((topic) => (
-                <li key={topic.id}>
-                  <Link
-                    href={`/topics/${topic.id}`}
-                    className="group flex items-center gap-4 bg-white rounded-2xl px-6 py-5 border border-gray-100 hover:border-[#E24B4A] hover:shadow-sm transition-all"
-                  >
-                    <span className="text-xs text-[#6B6A64] whitespace-nowrap">
-                      {formatDate(topic.published_at)}
-                    </span>
-                    <span
-                      className={`text-xs font-medium px-2 py-0.5 rounded-full whitespace-nowrap ${categoryColor(topic.category)}`}
-                    >
-                      {topic.category}
-                    </span>
-                    <span className="text-sm font-medium text-[#2C2C2A] group-hover:text-[#E24B4A] transition-colors">
-                      {topic.title}
-                    </span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          )}
-
-          <div className="mt-12 text-center">
-            <Link
-              href="/"
-              className="text-sm text-[#6B6A64] hover:text-[#2C2C2A] transition-colors"
-            >
-              ← トップページに戻る
-            </Link>
           </div>
-        </div>
+        </section>
+
+        <section className="px-6 py-12">
+          <div className="max-w-5xl mx-auto">
+            {articles.length === 0 ? (
+              <p className="text-subtext text-center py-20">
+                記事を読み込めませんでした。時間をおいて再度お試しください。
+              </p>
+            ) : (
+              <ul className="grid grid-cols-2 lg:grid-cols-3 gap-6">
+                {articles.map((article) => (
+                  <li key={article.link}>
+                    <a
+                      href={article.link}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="group flex flex-col h-full bg-white rounded-2xl overflow-hidden border border-accent/15 hover:shadow-lg transition-all duration-200"
+                    >
+                      <div className="relative aspect-video overflow-hidden bg-[#E2EEE8]">
+                        {article.thumbnail ? (
+                          <Image
+                            src={article.thumbnail}
+                            alt={article.title}
+                            fill
+                            sizes="(max-width: 1024px) 50vw, 33vw"
+                            className="object-cover group-hover:scale-105 transition-transform duration-300"
+                          />
+                        ) : (
+                          <div className="absolute inset-0 flex items-center justify-center text-accent/30 text-5xl">
+                            🐾
+                          </div>
+                        )}
+                      </div>
+                      <div className="flex flex-col gap-2 p-4 flex-1">
+                        <span className="font-en text-xs font-semibold text-accent">
+                          {formatPubDate(article.pubDate)}
+                        </span>
+                        <p className="font-bold text-sm sm:text-base text-foreground line-clamp-2 leading-snug">
+                          {article.title}
+                        </p>
+                        {article.excerpt && (
+                          <p className="text-xs sm:text-sm text-subtext line-clamp-3 leading-relaxed">
+                            {article.excerpt}
+                          </p>
+                        )}
+                        <span className="mt-auto pt-2 text-xs sm:text-sm font-semibold text-accent group-hover:underline">
+                          noteで読む →
+                        </span>
+                      </div>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            )}
+
+            <div className="mt-12 flex flex-col items-center gap-4">
+              <a
+                href={NOTE_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-block border-2 border-accent text-accent hover:bg-accent hover:text-white font-semibold px-8 py-3 rounded-full transition-all"
+              >
+                noteでもっと見る
+              </a>
+              <Link href="/" className="text-sm text-subtext hover:text-foreground transition-colors">
+                ← トップページに戻る
+              </Link>
+            </div>
+          </div>
+        </section>
       </main>
 
-      {/* フッター */}
-      <footer className="bg-[#2C2C2A] text-[#9E9D97] text-xs text-center py-6">
-        © 2026 イヌとサンイン. All rights reserved.
-      </footer>
+      <Footer />
     </>
   );
 }

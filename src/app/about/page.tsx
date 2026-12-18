@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import Image from "next/image";
+import Header from "@/app/_components/Header";
+import Footer from "@/app/_components/Footer";
 import { MASAO_INSTAGRAM_URL } from "@/lib/social";
 
 export const metadata: Metadata = {
@@ -12,26 +13,7 @@ export const metadata: Metadata = {
 export default function AboutPage() {
   return (
     <>
-      {/* ヘッダー：グローバルナビ */}
-      <header className="bg-[#FAF7F2] px-6 py-6 flex items-center justify-between">
-        <Link href="/" className="flex items-center">
-          <Image
-            src="/icons/inutosanin.svg"
-            alt="イヌとサンイン"
-            width={192}
-            height={64}
-            priority
-          />
-        </Link>
-        <nav aria-label="メインナビゲーション" className="hidden sm:flex gap-6 text-base font-medium tracking-wider text-[#2C2C2A]">
-          <Link href="/spots" className="hover:text-[#E24B4A] transition-colors">
-            スポット一覧
-          </Link>
-          <Link href="/about" className="text-[#E24B4A]" aria-current="page">
-            このサイトについて
-          </Link>
-        </nav>
-      </header>
+      <Header />
 
       <main className="flex-1">
         <div className="max-w-2xl mx-auto w-full px-6 py-16">
@@ -153,10 +135,7 @@ export default function AboutPage() {
         </div>
       </main>
 
-      {/* フッター */}
-      <footer className="bg-[#2C2C2A] text-[#9E9D97] text-xs text-center py-6">
-        © 2026 イヌとサンイン. All rights reserved.
-      </footer>
+      <Footer />
     </>
   );
 }

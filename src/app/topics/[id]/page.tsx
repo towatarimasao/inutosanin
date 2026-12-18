@@ -2,7 +2,8 @@
 export const revalidate = 600;
 
 import Link from "next/link";
-import Image from "next/image";
+import Header from "@/app/_components/Header";
+import Footer from "@/app/_components/Footer";
 import { db } from "@/db";
 import { topics } from "@/db/schema";
 import { eq } from "drizzle-orm";
@@ -51,29 +52,7 @@ export default async function TopicDetailPage({
 
   return (
     <>
-      {/* ヘッダー：グローバルナビ */}
-      <header className="bg-[#FAF7F2] px-6 py-6 flex items-center justify-between">
-        <Link href="/" className="flex items-center">
-          <Image
-            src="/icons/inutosanin.svg"
-            alt="イヌとサンイン"
-            width={192}
-            height={64}
-            priority
-          />
-        </Link>
-        <nav aria-label="メインナビゲーション" className="hidden sm:flex gap-6 text-base font-medium tracking-wider text-[#2C2C2A]">
-          <Link href="/spots" className="hover:text-[#E24B4A] transition-colors">
-            スポット一覧
-          </Link>
-          <Link href="/topics" className="hover:text-[#E24B4A] transition-colors">
-            トピックス
-          </Link>
-          <Link href="/about" className="hover:text-[#E24B4A] transition-colors">
-            このサイトについて
-          </Link>
-        </nav>
-      </header>
+      <Header />
 
       <main className="flex-1">
         <article className="max-w-3xl mx-auto w-full px-6 py-16">
@@ -122,10 +101,7 @@ export default async function TopicDetailPage({
         </article>
       </main>
 
-      {/* フッター */}
-      <footer className="bg-[#2C2C2A] text-[#9E9D97] text-xs text-center py-6">
-        © 2026 イヌとサンイン. All rights reserved.
-      </footer>
+      <Footer />
     </>
   );
 }
