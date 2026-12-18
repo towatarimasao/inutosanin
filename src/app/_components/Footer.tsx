@@ -73,15 +73,10 @@ export default function Footer() {
 
         {/* 4段目：コピーライト */}
         <div className="border-t border-foreground/10 pt-6 text-xs text-foreground/70 text-center">
-          © 2025 イヌとサンイン
+          © 2025–{new Date().getFullYear()} イヌとサンイン
         </div>
 
-        {/* 管理リンク（目立たせない） */}
-        <div className="text-center">
-          <Link href="/admin/spots" className="text-[10px] text-foreground/70 hover:text-foreground transition-colors">
-            管理
-          </Link>
-        </div>
+        {/* 管理画面へのリンクは載せない（誰でも見えるため）。管理画面は /admin/spots を直接開く */}
 
       </div>
     </footer>
