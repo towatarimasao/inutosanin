@@ -96,6 +96,24 @@ export default function ContactPage() {
         </p>
       </div>
 
+      {/* 施設への問い合わせと間違われないための案内
+          （当サイトをペットホテルなどの施設そのものと思って、予約や料金を尋ねる問い合わせがあったため） */}
+      <div className="max-w-lg mx-auto px-4 pt-8 w-full">
+        <div className="rounded-xl border px-5 py-4" style={{ borderColor: "#E8C9A8", backgroundColor: "#FFF8EF" }}>
+          <p className="text-sm font-bold mb-2" style={{ color: "#A8521A" }}>
+            施設のご予約・料金について
+          </p>
+          <p className="text-sm leading-relaxed" style={{ color: "#2A2521" }}>
+            イヌとサンインは、山陰の犬連れスポットを紹介する情報サイトです。
+            ペットホテルや宿、お店などの運営はしていません。
+          </p>
+          <p className="text-sm leading-relaxed mt-2" style={{ color: "#2A2521" }}>
+            ご予約・料金・空き状況などは、各スポットのページにある電話番号や公式サイトから、
+            施設へ直接お問い合わせください。
+          </p>
+        </div>
+      </div>
+
       <form onSubmit={handleSubmit} noValidate className="max-w-lg mx-auto px-4 pt-10 flex flex-col gap-5">
 
         {/* honeypot */}
