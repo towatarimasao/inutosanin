@@ -498,6 +498,13 @@ export default async function SpotDetailPage({
             </div>
           )}
 
+          {/* 4-2. 予約・料金の問い合わせ先の案内
+              （当サイトを施設そのものと思い、予約や料金をお問い合わせフォームで尋ねる人がいたため） */}
+          <p className="text-xs text-subtext leading-relaxed mb-8">
+            ※ご予約・料金・空き状況は、施設へ直接お問い合わせください。
+            イヌとサンインは紹介サイトのため、予約の受付や料金のご案内はしていません。
+          </p>
+
           {/* 5. ペット同伴条件 */}
           {s.pet_condition && (
             <div className="bg-[#F0F7F3] rounded-xl border border-accent/20 px-5 py-4 mb-6 flex gap-3 items-start">
